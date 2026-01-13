@@ -1,0 +1,32 @@
+# 1. Load the NanGate 45nm library
+# Replace the path below with the actual location of your .lib file
+read_liberty -lib ./lib/NangateOpenCellLibrary_typical.lib
+
+# 2. Read your design
+read_verilog -sv src/traffic_fsm_binary.sv
+hierarchy -top traffic_fsm_binary
+
+# 3. Initial RTL optimization
+proc
+opt
+
+# 4. FSM Extraction & Encoding
+# We pass $(ENC) from the shell script
+fsm -encoding binary     
+opt
+
+
+techmap
+opt
+# 5. Technology Mapping
+# First, map flip-flops to the library
+dfflibmap -liberty ./lib/NangateOpenCellLibrary_typical.lib
+
+# Second, map combinational logic and optimize for area
+abc -liberty ./lib/NangateOpenCellLibrary_typical.lib
+
+# 6. Cleanup
+opt_clean
+stat -liberty ./lib/NangateOpenCellLibrary_typical.lib
+write_verilog synth/traffic_fsm_netlist.v
+write_json design.json

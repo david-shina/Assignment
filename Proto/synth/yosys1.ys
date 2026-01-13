@@ -1,0 +1,31 @@
+# Read standard cell library
+read_liberty -lib ./lib/NangateOpenCellLibrary_typical.lib
+
+# Read SystemVerilog RTL
+read_verilog -sv ./src/traffic_fsm_binary.sv
+
+# Set top module
+hierarchy -top traffic_fsm_binary
+
+# Generic synthesis
+proc
+opt
+fsm
+opt
+techmap
+opt
+
+# Map flip-flops
+dfflibmap -liberty ./lib/NangateOpenCellLibrary_typical.lib
+
+# Technology mapping
+abc -liberty ./lib/NangateOpenCellLibrary_typical.lib
+
+# Clean up
+clean
+
+# Write gate-level netlist
+write_verilog traffic_fsm_netlist.v
+
+# Optional reports
+stat
